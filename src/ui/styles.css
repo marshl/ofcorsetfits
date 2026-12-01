@@ -166,7 +166,7 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.field .helper {
+.field .helper, fieldset.form-group .helper {
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: normal;
@@ -653,16 +653,32 @@ fieldset.centre-length-fieldset {
 .size-note { color: var(--muted); font-size: 0.8rem; font-style: italic; }
 .size-note.unbuyable { color: var(--stretch-high); }
 @media (max-width: 800px) {
+  /* Other stretch options stack on phones:
+       stretch  name
+       materials
+       size  score ......... buy */
   .variant-row {
-    grid-template-columns: 4rem 1fr auto;
-    grid-template-rows: auto auto auto;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      "stretch   name      name      name"
+      "materials materials materials materials"
+      "size      score     .         link";
     row-gap: 0.15rem;
   }
-  .variant-row .variant-materials,
-  .variant-row .best-size,
-  .variant-row .score {
-    grid-column: 1 / -1;
+  .variant-row .stretch { grid-area: stretch; justify-self: start; }
+  .variant-row .variant-name { grid-area: name; }
+  .variant-row .variant-materials { grid-area: materials; }
+  .variant-row .best-size { grid-area: size; text-align: left; }
+  .variant-row .score { grid-area: score; text-align: left; }
+  .variant-row > a { grid-area: link; }
+
+  /* Buy-this-fit rows only have a name and a link: put the link under
+     the name. */
+  .variant-row-grouped {
+    grid-template-columns: 1fr;
+    grid-template-areas: "name" "link";
   }
+  .variant-row-grouped > a { justify-self: start; }
 }
 
 .score-breakdown {
@@ -942,14 +958,40 @@ fieldset.centre-length-fieldset {
 /* ---------- Responsive collapse ---------- */
 
 @media (max-width: 800px) {
+  /* Keep both toolbar buttons on one line; their summaries wrap instead. */
+  .app-toolbar { flex-wrap: nowrap; }
+  .toolbar-btn { flex: 1 1 0; min-width: 0; }
+
+  /* Rows stack into three lines on phones:
+       rank  code ............ score  ▶
+             name
+             stretch  size  silhouette  gap glyph */
   .ranked-row-header {
-    grid-template-columns: 2rem 4.5rem 1fr auto;
-    grid-template-rows: auto auto;
+    grid-template-columns: 1.5rem auto auto 1fr auto auto auto;
+    grid-template-areas:
+      "rank id      id   id         id         score      expand"
+      "rank name    name name       name       name       name"
+      "rank stretch size silhouette silhouette silhouette gap";
+    column-gap: 0.5rem;
     row-gap: 0.25rem;
+    align-items: center;
   }
-  .ranked-row-header .corset-name,
-  .ranked-row-header .silhouette,
-  .ranked-row-header .best-size {
-    grid-column: 1 / -1;
+  .ranked-row-header > * { white-space: nowrap; }
+  .ranked-row-header .rank { grid-area: rank; align-self: start; }
+  .ranked-row-header .corset-id { grid-area: id; }
+  .ranked-row-header .corset-name {
+    grid-area: name;
+    white-space: normal;
   }
+  .ranked-row-header .stretch { grid-area: stretch; }
+  .ranked-row-header .best-size { grid-area: size; text-align: left; }
+  .ranked-row-header .silhouette {
+    grid-area: silhouette;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ranked-row-header .gap-shape { grid-area: gap; justify-self: end; }
+  .ranked-row-header .score { grid-area: score; }
+  .ranked-row-header .expand { grid-area: expand; }
 }
