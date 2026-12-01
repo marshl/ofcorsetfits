@@ -42,7 +42,7 @@ describe('bodyCircumferenceAt', () => {
     expect(bodyCircumferenceAt({ natural_waist_in: 28 }, 5)).toBe(null);
   });
 
-  it('handles a body with just one landmark plus waist', () => {
+  it('handles a body with just one measurement plus waist', () => {
     const partial: Body = {
       natural_waist_in: 28,
       iliac: { circumference_in: 40, position_in: 7 },

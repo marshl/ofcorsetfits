@@ -1,4 +1,4 @@
-"""Merge TT products + sizing tables + landmark positions into
+"""Merge TT products + sizing tables + measurement positions into
 `catalog/timeless-trends.json` — same schema as MCC so the scoring engine
 consumes both catalogs identically.
 
@@ -440,7 +440,7 @@ def main() -> None:
             "collections_json": "https://timeless-trends.com/collections/all/products.json",
             "sizing_pages": "https://timeless-trends.com/pages/*-sizing-information",
             "product_metafields": "https://timeless-trends.com/products/* (rendered HTML)",
-            "landmark_positions_fallback": "manually reviewed against size-chart images",
+            "measurement_positions_fallback": "manually reviewed against size-chart images",
         },
         "corsets": corsets,
     }

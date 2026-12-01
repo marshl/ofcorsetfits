@@ -11,7 +11,7 @@
     "collections_json": "https://timeless-trends.com/collections/all/products.json",
     "sizing_pages": "https://timeless-trends.com/pages/*-sizing-information",
     "product_metafields": "https://timeless-trends.com/products/* (rendered HTML)",
-    "landmark_positions_fallback": "manually reviewed against size-chart images"
+    "measurement_positions_fallback": "manually reviewed against size-chart images"
   },
   "corsets": [
     {

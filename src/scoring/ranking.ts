@@ -185,11 +185,11 @@ export function rank(
  * Weights: waist matters most (2×), low hip least (0.7× — most people
  * don't emphasize it).
  *
- * Non-waist landmark slopes: looseness (3.0) > tightness (2.0). A corset
- * that FLOATS LOOSE at a rib/hip landmark (corset > body → negative gap
+ * Non-waist measurement slopes: looseness (3.0) > tightness (2.0). A corset
+ * that FLOATS LOOSE at the rib or hip (corset > body → negative gap
  * in the display convention) fails at contouring — the silhouette gapes
  * and no amount of gap-lacing fixes it. A corset that runs a bit TIGHT
- * (corset < body → positive gap) closes smaller than the landmark and
+ * (corset < body → positive gap) closes smaller than the body there and
  * simply leaves a wider lacing gap there, which is largely cosmetic. So
  * looseness is now the harsher penalty.
  *

@@ -8,16 +8,16 @@ Inspired by [abrathatfits.com](https://www.abrathatfits.com/), which does the sa
 
 ## How it works
 
-Each corset in the catalog is described by its **spring profile** — the difference between its waist circumference and its circumference at other landmarks (rib, upper hip, low hip), plus how far below/above the waist those landmarks sit. Your body is modelled the same way: a landmark set with a circumference and a signed position relative to your natural waist.
+Each corset in the catalog is described by its **spring profile** — the difference between its waist circumference and its circumference at other points (rib, upper hip, low hip), plus how far below/above the waist those points sit. Your body is modelled the same way: a set of measurements, each with a circumference and a signed position relative to your natural waist.
 
-For every `(silhouette × stretch class × available size)` combination in the catalog, a scoring pass computes a per-landmark penalty and sums to a total. Lower is better; the ranked list shows results grouped into score tiers so ties are visible at a glance.
+For every `(silhouette × stretch class × available size)` combination in the catalog, a scoring pass computes a per-measurement penalty and sums to a total. Lower is better; the ranked list shows results grouped into score tiers so ties are visible at a glance.
 
 The scoring engine (`src/scoring/`) is a pure TypeScript library with no framework dependencies — all UI is built on top of it, and its behavior is covered by 29 tests.
 
 **Key scoring knobs** (defaults):
 
 - **Waist target** — corsets are ranked against `natural_waist_in - desired_reduction_in`, not against your natural waist. Corsets are usually worn cinched.
-- **Non-waist asymmetry** — a corset that runs LOOSE at a rib/hip landmark (floats over the body, doesn't contour) is penalized more heavily than one that runs TIGHT (closes small and just leaves a wider lacing gap there, which is largely cosmetic).
+- **Non-waist asymmetry** — a corset that runs LOOSE at the rib or hip (floats over the body, doesn't contour) is penalized more heavily than one that runs TIGHT (closes small and just leaves a wider lacing gap there, which is largely cosmetic).
 - **Stretch class** — every catalog variant carries a `low / medium / high` stretch class that adds a slack allowance to the effective waist. Filterable in the UI.
 - **Acceptable gap shapes** — you check off which lacing-gap shapes you'd wear: curved `)(` (natural corset curve — pinches at the waist), parallel `||` (uniform gap), slanted `/\` and `\/` (wider at hip or rib), or fully closed `|`. Each corset is scored under every shape you accept and takes its best. The winning shape is shown on each result row.
 

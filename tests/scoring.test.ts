@@ -29,7 +29,7 @@ const highSpringBody: Body = {
   iliac: { circumference_in: 44, position_in: 7 },
 };
 
-describe('penaltyForDiff (non-waist landmarks)', () => {
+describe('penaltyForDiff (non-waist measurements)', () => {
   it('applies looseness slope to positive diffs', () => {
     expect(penaltyForDiff(2, 1, 3, 1)).toBe(2); // 1 * 2 * 1
   });
@@ -80,15 +80,15 @@ describe('waistPenalty (target-based, inverted asymmetry)', () => {
   });
   it('inverts the asymmetry of penaltyForDiff', () => {
     // For the same |diff| = 2, over-target should be HARSHER than under-target,
-    // whereas for landmarks it's the reverse (tight is harsher than loose).
+    // whereas for rib and hip it's the reverse (tight is harsher than loose).
     const overTarget = waistPenalty(2, 1, 3, 0.5);
     const underTarget = waistPenalty(-2, 1, 3, 0.5);
     expect(overTarget).toBeGreaterThan(underTarget);
-    // And the inverted-slope penalty function for a landmark would score
+    // And the inverted-slope penalty function for a rib or hip measurement would score
     // negative diffs harsher (tight is bad on ribs), which is the opposite.
-    const landmarkNeg = penaltyForDiff(-2, 1, 3, 1);
-    const landmarkPos = penaltyForDiff(2, 1, 3, 1);
-    expect(landmarkNeg).toBeGreaterThan(landmarkPos);
+    const measurementNeg = penaltyForDiff(-2, 1, 3, 1);
+    const measurementPos = penaltyForDiff(2, 1, 3, 1);
+    expect(measurementNeg).toBeGreaterThan(measurementPos);
   });
 });
 
@@ -288,7 +288,7 @@ describe('cupped-rib silhouette-specific scoring', () => {
 describe('looseness at non-waist positions (negative gap)', () => {
   const catalog = loadCatalog();
 
-  it('a corset with a negative gap at a landmark contributes a meaningful position penalty', () => {
+  it('a corset with a negative gap at the rib or hip contributes a meaningful position penalty', () => {
     // Body with a narrow rib so many corsets will have closed underbust >
     // body underbust → negative actual_gap → "loose" per the diff formula.
     const config = defaultScoringConfig(catalog);

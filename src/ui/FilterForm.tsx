@@ -139,7 +139,7 @@ export function FilterForm({
         </span>
       </label>
 
-      <fieldset className="landmark centre-length-fieldset">
+      <fieldset className="form-group centre-length-fieldset">
         <legend>
           Centre length
           {lengthFilterActive && (
@@ -201,7 +201,7 @@ export function FilterForm({
         </div>
       </fieldset>
 
-      <fieldset className="landmark gap-shape-fieldset">
+      <fieldset className="form-group gap-shape-fieldset">
         <legend>Acceptable lacing gap shapes</legend>
         <span className="helper">
           Check every gap shape you'd be happy wearing. Each corset gets

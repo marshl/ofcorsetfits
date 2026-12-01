@@ -25,10 +25,10 @@ interface TourProps {
   onAcceptableGapShapesChange: (shapes: GapShape[]) => void;
 }
 
-type LandmarkKey = 'underbust' | 'upper_hip' | 'iliac';
+type MeasurementKey = 'underbust' | 'upper_hip' | 'iliac';
 type Direction = 'above' | 'below';
 
-interface LandmarkMeta {
+interface MeasurementMeta {
   display: string;
   direction: Direction;
   intro: string;
@@ -37,7 +37,7 @@ interface LandmarkMeta {
   defaultSignedPosition: number;
 }
 
-const LANDMARK_META: Record<LandmarkKey, LandmarkMeta> = {
+const MEASUREMENT_META: Record<MeasurementKey, MeasurementMeta> = {
   underbust: {
     display: 'Underbust',
     direction: 'above',
@@ -94,7 +94,7 @@ const GAP_SHAPE_OPTIONS: {
 type Step =
   | { kind: 'welcome' }
   | { kind: 'waist' }
-  | { kind: 'landmark'; key: LandmarkKey }
+  | { kind: 'measurement'; key: MeasurementKey }
   | { kind: 'stretch' }
   | { kind: 'gap-shapes' }
   | { kind: 'results' };
@@ -102,9 +102,9 @@ type Step =
 const STEPS: Step[] = [
   { kind: 'welcome' },
   { kind: 'waist' },
-  { kind: 'landmark', key: 'underbust' },
-  { kind: 'landmark', key: 'upper_hip' },
-  { kind: 'landmark', key: 'iliac' },
+  { kind: 'measurement', key: 'underbust' },
+  { kind: 'measurement', key: 'upper_hip' },
+  { kind: 'measurement', key: 'iliac' },
   { kind: 'stretch' },
   { kind: 'gap-shapes' },
   { kind: 'results' },
@@ -261,8 +261,8 @@ function renderStep(step: Step, ctx: Ctx): { title: string; body: ReactNode } {
       };
     case 'waist':
       return renderWaist(ctx);
-    case 'landmark':
-      return renderLandmark(step.key, ctx);
+    case 'measurement':
+      return renderMeasurement(step.key, ctx);
     case 'stretch':
       return renderStretch(ctx);
     case 'gap-shapes':
@@ -279,7 +279,7 @@ function renderStep(step: Step, ctx: Ctx): { title: string; body: ReactNode } {
               picks.
             </p>
             <p>
-              Click any row to expand its per-landmark breakdown: what
+              Click any row to expand its per-measurement breakdown: what
               the corset measures at each anchor, what your body
               measures, and the resulting lacing gap. Buy links jump
               straight to the vendor's product page.
@@ -349,11 +349,11 @@ function renderWaist(ctx: Ctx): { title: string; body: ReactNode } {
   };
 }
 
-function renderLandmark(
-  key: LandmarkKey,
+function renderMeasurement(
+  key: MeasurementKey,
   ctx: Ctx,
 ): { title: string; body: ReactNode } {
-  const meta = LANDMARK_META[key];
+  const meta = MEASUREMENT_META[key];
   const current = ctx.body[key];
   const displayPosition =
     current?.position_in !== undefined
@@ -377,7 +377,7 @@ function renderLandmark(
         ctx.onBodyChange(nextBody);
       } else {
         // Half-set isn't allowed by the Body type — clear the whole
-        // landmark rather than leaving it in an invalid state.
+        // measurement rather than leaving it in an invalid state.
         const nextBody = { ...ctx.body };
         delete nextBody[key];
         ctx.onBodyChange(nextBody);
@@ -388,7 +388,7 @@ function renderLandmark(
       field === 'circumference_in'
         ? current?.position_in
         : current?.circumference_in;
-    const nextLandmark =
+    const nextMeasurement =
       field === 'circumference_in'
         ? {
             circumference_in: n,
@@ -398,10 +398,10 @@ function renderLandmark(
             circumference_in: other ?? meta.defaultCircumference,
             position_in: n,
           };
-    ctx.onBodyChange({ ...ctx.body, [key]: nextLandmark });
+    ctx.onBodyChange({ ...ctx.body, [key]: nextMeasurement });
   };
 
-  const clearLandmark = () => {
+  const clearMeasurement = () => {
     const nextBody = { ...ctx.body };
     delete nextBody[key];
     ctx.onBodyChange(nextBody);
@@ -449,15 +449,15 @@ function renderLandmark(
           <span className="tour-helper">{meta.positionHelper}</span>
         </label>
         <p className="tour-optional-note">
-          Optional — this landmark sharpens the ranking but isn't
+          Optional — this measurement sharpens the ranking but isn't
           required.{' '}
           {isSet ? (
             <button
               type="button"
               className="tour-inline-btn"
-              onClick={clearLandmark}
+              onClick={clearMeasurement}
             >
-              Clear this landmark and skip
+              Clear this measurement and skip
             </button>
           ) : (
             <em>Leave both fields blank to skip.</em>

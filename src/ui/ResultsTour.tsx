@@ -59,11 +59,11 @@ const STEPS: Step[] = [
   {
     slug: 'breakdown',
     target: '[data-tour="row-breakdown"]',
-    title: 'Per-landmark breakdown',
+    title: 'Per-measurement breakdown',
     body: (
       <p>
         Click any row (already done for you here) to see this breakdown:
-        what the corset measures at each landmark, what your body
+        what the corset measures at each point, what your body
         measures, and the resulting lacing gap.
       </p>
     ),

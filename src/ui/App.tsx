@@ -122,9 +122,9 @@ const DEFAULT_BODY: Body = {
 
 /**
  * First-visit body: just a waist. The tour is going to walk the user
- * through filling in every other landmark, so we don't want the form
+ * through filling in every other measurement, so we don't want the form
  * pre-populated with example numbers they'd have to overwrite. Anyone
- * skipping the tour without entering landmarks is opting into a
+ * skipping the tour without entering measurements is opting into a
  * waist-only ranking — which is still meaningful.
  */
 const FIRST_VISIT_BODY: Body = {
@@ -207,12 +207,13 @@ function isLengthFilterActive([minL, maxL]: [number, number]): boolean {
 }
 
 function measurementSummary({ body, desiredReduction }: MeasurementSettings): string {
-  const landmarks = (['underbust', 'upper_hip', 'iliac'] as const).filter(
+  // The waist is always set, so it always counts.
+  const entered = 1 + (['underbust', 'upper_hip', 'iliac'] as const).filter(
     (k) => body[k] !== undefined,
   ).length;
   return (
     `${body.natural_waist_in}" waist · ${desiredReduction}" reduction · ` +
-    `${landmarks} of 3 landmarks`
+    `${entered} of 4 measurements`
   );
 }
 

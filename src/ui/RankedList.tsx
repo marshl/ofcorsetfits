@@ -240,9 +240,9 @@ export function RankedList({
 
             <p>
               Every corset in the catalog is a set of circumferences at
-              landmarks along the torso — waist, underbust (rib), upper hip,
+              points along the torso — waist, underbust (rib), upper hip,
               and sometimes low hip — plus how far above or below the waist
-              each landmark sits. Your body is described the same way. For
+              each point sits. Your body is described the same way. For
               every <em>(silhouette × stretch class × available size)</em>{' '}
               combination, the algorithm scores how well the corset would
               contour to your body. <strong>Lower total = better fit</strong>.
@@ -259,13 +259,13 @@ export function RankedList({
               gap-lace it open to hit the target.
             </p>
 
-            <h4>Non-waist landmarks (rib, hip)</h4>
+            <h4>Rib and hip measurements</h4>
             <p>
-              Each landmark's penalty is asymmetric: a corset that runs{' '}
+              Each one's penalty is asymmetric: a corset that runs{' '}
               <strong>loose</strong> at rib or hip (floats over the body,
               doesn't contour → negative gap in the display) is penalized{' '}
               <strong>more heavily</strong> than one that runs a bit tight
-              (closes a bit small there → wider lacing gap at that landmark).
+              (closes a bit small there → wider lacing gap there).
               Rationale: a floating corset can't be fixed by gap-lacing;
               running tight just means a slightly wider gap where the corset
               closes short of the body.

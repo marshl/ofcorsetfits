@@ -14,7 +14,7 @@ What we can pull:
     more precise than the silhouette-family averages we get from the
     sizing pages, because different products in the same family
     sometimes vary slightly.
-  * Landmark positions (Underbust position above waist, High-hip
+  * Measurement positions (Underbust position above waist, High-hip
     position below waist), pulled from the parenthetical "about X inches
     above/below the waistline" annotations next to the spring numbers.
     This lets the build skip `review_positions.py` for any product with

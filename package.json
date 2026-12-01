@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
-  "description": "Anatomical-landmark corset fit scoring — MVP",
+  "description": "Body-measurement corset fit scoring — MVP",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

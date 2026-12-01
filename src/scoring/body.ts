@@ -1,7 +1,7 @@
 /**
  * Body silhouette anchoring and interpolation.
  *
- * The user provides sparse anatomical landmarks (natural waist,
+ * The user provides a sparse set of measurements (natural waist,
  * optional underbust / upper-hip / iliac, each with a circumference and
  * a signed position relative to the natural waist). We treat those as
  * anchor points on a piecewise-linear silhouette curve, then interpolate

@@ -105,9 +105,9 @@ def main() -> int:
             )
 
     if args.skip_review:
-        print("\nSkipping landmark-position review (using cached positions.yaml).")
+        print("\nSkipping measurement-position review (using cached positions.yaml).")
     else:
-        step_banner(4, N, "reviewing landmark positions (fallback for missing metafields)")
+        step_banner(4, N, "reviewing measurement positions (fallback for missing metafields)")
         argv = ["review_positions"]
         if args.assume_defaults:
             argv.append("--assume-defaults")

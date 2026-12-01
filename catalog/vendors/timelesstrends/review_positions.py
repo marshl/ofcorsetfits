@@ -1,7 +1,7 @@
-"""Interactive review of TT silhouette landmark positions.
+"""Interactive review of TT silhouette measurement positions.
 
 The sizing pages give us rib and hip *spring* (circumference difference vs.
-waist) but not *positions* (how far above/below the waist each landmark
+waist) but not *positions* (how far above/below the waist each measurement
 sits on the corset). Those are visible only in size-chart images on the
 product page — the same manual read as with MCC's hip positions.
 
@@ -14,7 +14,7 @@ you can open its size chart, and prompts for two values:
   * high_hip_position_in  — inches below the waist that TT's "High Hip"
     measurement is taken at. Typical range 3–5".
 
-TT publishes only ONE hip landmark (high hip), no low hip; `low_hip_*`
+TT publishes only ONE hip measurement (high hip), no low hip; `low_hip_*`
 stays null throughout, mirroring how MCC handles `low_hip_spring: '-'`
 models.
 
@@ -45,7 +45,7 @@ DEFAULT_UNDERBUST = 5.5
 DEFAULT_HIGH_HIP = 4.0
 
 HEADER = [
-    "# Timeless Trends silhouette landmark positions — human review",
+    "# Timeless Trends silhouette measurement positions — human review",
     "#",
     "# One entry per silhouette (identified by its sizing-page slug). Each",
     "# holds two developer-reviewed positions in inches:",

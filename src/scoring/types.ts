@@ -13,7 +13,7 @@ export type StretchClass = 'low' | 'medium' | 'high';
  * How the wearer wants the corset's laced gap to look:
  * - `curved` )(: no gap-uniformity constraint. Per-position penalties are
  *   independent; scoring is asymmetric (waist over-target harsh, under-target
- *   mild; other landmarks tight harsh, loose mild). Current default.
+ *   mild; other measurements tight harsh, loose mild). Current default.
  * - `straight` ||: wearer wants a parallel gap of size G = straight_gap_size_in
  *   at every position. Per-position penalty is `|actual_gap_i - G| * weight`.
  *   Requires the corset's spring profile to match the wearer's body silhouette.
@@ -98,8 +98,8 @@ export interface Catalog {
   corsets: Corset[];
 }
 
-/** A single anatomical landmark on the user's body. */
-export interface BodyLandmark {
+/** One of the user's body measurements: a circumference at a position. */
+export interface BodyMeasurement {
   circumference_in: number;
   /** Signed position relative to natural waist. Negative = above; positive = below. */
   position_in: number;
@@ -107,9 +107,9 @@ export interface BodyLandmark {
 
 export interface Body {
   natural_waist_in: number;
-  underbust?: BodyLandmark;
-  upper_hip?: BodyLandmark;
-  iliac?: BodyLandmark;
+  underbust?: BodyMeasurement;
+  upper_hip?: BodyMeasurement;
+  iliac?: BodyMeasurement;
 }
 
 /** Weight labels correspond to the measurement label prefixes in the catalog. */
@@ -123,18 +123,18 @@ export interface PositionWeights {
 export interface ScoringConfig {
   weights: PositionWeights;
   /**
-   * Slopes applied to non-waist landmark diffs (underbust, upper hip, low hip).
-   * Positive diff = corset > body (loose; corset floats over the landmark →
+   * Slopes applied to non-waist measurement diffs (underbust, upper hip, low hip).
+   * Positive diff = corset > body (loose; corset floats over the body there →
    * negative gap in the display convention). Negative diff = corset < body
-   * (tight; corset closes smaller than the landmark → positive gap).
+   * (tight; corset closes smaller than the body there → positive gap).
    * Looseness is the harsher penalty by default: a floating corset fails at
    * contouring and can't be gap-laced back into shape, whereas a corset that
-   * runs a bit tight just widens the lacing gap at that landmark.
+   * runs a bit tight just widens the lacing gap at that point.
    */
   tightness_slope: number;
   looseness_slope: number;
   /**
-   * Convex curvature applied to the LOOSE side only. Landmark penalty on the
+   * Convex curvature applied to the LOOSE side only. The per-measurement penalty on the
    * loose side is `weight * looseness_slope * (diff + looseness_curvature * diff^2)`.
    * A small float (~0.5") stays close to linear; a large float (2"+) blows up
    * quadratically, which pushes corsets that gape at the rib/hip well down
@@ -163,12 +163,12 @@ export interface ScoringConfig {
    * `slant-hip` / `slant-rib` modes to build a linear target gap profile.
    * Higher = steeper slant; 0 collapses back onto `straight`. Default ~0.5
    * produces a gap that changes by ~2" between the waist and a 4"-away
-   * landmark — a definite slant but not extreme. Ignored in the other three
+   * measurement — a definite slant but not extreme. Ignored in the other three
    * modes.
    */
   slant_slope_in_per_in: number;
   /**
-   * Waist-specific asymmetry — INVERTED relative to the other landmarks.
+   * Waist-specific asymmetry — INVERTED relative to the other measurements.
    * `waist_over_target_slope` (typically HIGHER) applies when the corset's
    * effective waist is LARGER than the target — meaning the corset physically
    * can't reach the target reduction (fully closed is already looser than

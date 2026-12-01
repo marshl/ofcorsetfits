@@ -38,7 +38,7 @@ DATA_DIR = HERE / "data"
 URL_MAP_PATH = DATA_DIR / "url-to-design.json"
 OUT_PATH = DATA_DIR / "scraped-per-design.json"
 
-# WooCommerce product-page landmarks. Two title patterns — the h1 is the
+# WooCommerce product-page markers. Two title patterns — the h1 is the
 # canonical one; the <title> tag is a fallback if the theme has been customized.
 _TITLE_H1_RE = re.compile(
     r'<h1[^>]*class="[^"]*\bproduct_title\b[^"]*"[^>]*>(.+?)</h1>',

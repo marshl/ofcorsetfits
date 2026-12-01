@@ -172,7 +172,7 @@ body {
   font-weight: normal;
 }
 
-fieldset.landmark {
+fieldset.form-group {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0.75rem;
@@ -181,11 +181,11 @@ fieldset.landmark {
   gap: 0.5rem;
   margin: 0;
 }
-fieldset.landmark legend {
+fieldset.form-group legend {
   font-weight: 600;
   padding: 0 0.4rem;
 }
-fieldset.landmark .helper {
+fieldset.form-group .helper {
   grid-column: 1 / -1;
 }
 

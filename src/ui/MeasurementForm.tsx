@@ -1,10 +1,10 @@
 /**
- * Measurement form. Collects the user's anatomical landmarks and desired
+ * Measurement form. Collects the user's body measurements and desired
  * waist reduction. Rendered inside the Measurements popup, which holds the
  * draft values until the user clicks Save. Positions are signed relative
  * to the natural waist (positive = below).
  *
- * Natural waist is the only required field. All other landmarks are
+ * Natural waist is the only required field. All other measurements are
  * optional — the scoring engine handles missing anchors by returning
  * `null` for that position's user circumference (excluded from the
  * penalty rather than treated as a perfect match).
@@ -19,10 +19,10 @@ interface MeasurementFormProps {
   onDesiredReductionChange: (reduction: number) => void;
 }
 
-type LandmarkKey = 'underbust' | 'upper_hip' | 'iliac';
+type MeasurementKey = 'underbust' | 'upper_hip' | 'iliac';
 type Direction = 'above' | 'below';
 
-const LANDMARK_LABELS: Record<LandmarkKey, { display: string; helper: string; direction: Direction }> = {
+const MEASUREMENT_LABELS: Record<MeasurementKey, { display: string; helper: string; direction: Direction }> = {
   underbust: {
     display: 'Underbust',
     direction: 'above',
@@ -78,15 +78,15 @@ export function MeasurementForm({
   };
   const targetWaist = body.natural_waist_in - desiredReduction;
 
-  const setLandmarkField = (
-    key: LandmarkKey,
+  const setMeasurementField = (
+    key: MeasurementKey,
     field: 'circumference_in' | 'position_in',
     raw: string,
   ) => {
     const n = toNumber(raw);
     const current = body[key];
     if (n === null) {
-      // Empty — if the OTHER field also empty, clear the whole landmark.
+      // Empty — if the OTHER field also empty, clear the whole measurement.
       const other = field === 'circumference_in' ? current?.position_in : current?.circumference_in;
       if (other === undefined) {
         const next = { ...body };
@@ -96,7 +96,7 @@ export function MeasurementForm({
         // Partial data — keep what's set, drop this one field.
         const partial = { ...(current ?? {}) } as { circumference_in?: number; position_in?: number };
         delete partial[field];
-        // We can't leave a landmark half-set in the strict Body type, so remove it.
+        // We can't leave a measurement half-set in the strict Body type, so remove it.
         const next = { ...body };
         delete next[key];
         onBodyChange(next);
@@ -106,15 +106,15 @@ export function MeasurementForm({
     // Fill the value; if the other field is missing, use a reasonable default
     // rather than dropping the input.
     const other = field === 'circumference_in' ? current?.position_in : current?.circumference_in;
-    const defaultPosition: Record<LandmarkKey, number> = {
+    const defaultPosition: Record<MeasurementKey, number> = {
       underbust: -5,
       upper_hip: 4,
       iliac: 7,
     };
-    const nextLandmark = field === 'circumference_in'
+    const nextMeasurement = field === 'circumference_in'
       ? { circumference_in: n, position_in: other ?? defaultPosition[key] }
       : { circumference_in: other ?? 32, position_in: n };
-    onBodyChange({ ...body, [key]: nextLandmark });
+    onBodyChange({ ...body, [key]: nextMeasurement });
   };
 
   return (
@@ -152,14 +152,14 @@ export function MeasurementForm({
 
       {(['underbust', 'upper_hip', 'iliac'] as const).map((key) => {
         const current = body[key];
-        const info = LANDMARK_LABELS[key];
+        const info = MEASUREMENT_LABELS[key];
         const displayPosition =
           current?.position_in !== undefined
             ? toDisplayPosition(info.direction, current.position_in)
             : '';
         const positionLabel = `Position (${info.direction} waist)`;
         return (
-          <fieldset key={key} className="landmark">
+          <fieldset key={key} className="form-group">
             <legend>{info.display}</legend>
             <label className="field">
               <span>Circumference (in)</span>
@@ -169,7 +169,7 @@ export function MeasurementForm({
                 min="10"
                 max="80"
                 value={current?.circumference_in ?? ''}
-                onChange={(e) => setLandmarkField(key, 'circumference_in', e.target.value)}
+                onChange={(e) => setMeasurementField(key, 'circumference_in', e.target.value)}
               />
             </label>
             <label className="field">
@@ -183,9 +183,9 @@ export function MeasurementForm({
                 onChange={(e) => {
                   const n = toNumber(e.target.value);
                   if (n === null) {
-                    setLandmarkField(key, 'position_in', '');
+                    setMeasurementField(key, 'position_in', '');
                   } else {
-                    setLandmarkField(
+                    setMeasurementField(
                       key,
                       'position_in',
                       String(toSignedPosition(info.direction, n)),

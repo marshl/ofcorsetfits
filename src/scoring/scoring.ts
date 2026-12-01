@@ -4,7 +4,7 @@
  * plus a per-position breakdown.
  *
  * Lower total is better (perfect fit approaches 0). Waist penalty and
- * hourglass-gap penalty are accumulated separately from the per-landmark
+ * hourglass-gap penalty are accumulated separately from the per-measurement
  * position penalties so the UI can display them independently.
  *
  * Three gap_shape modes route through different penalty formulas:
@@ -16,7 +16,7 @@
  *     Rewards corsets whose spring profile matches the wearer's silhouette.
  *   - `closed`: symmetric penalties on how far each position's actual
  *     gap deviates from zero. Rewards corsets that close fully at every
- *     landmark (very restrictive — mostly bespoke).
+ *     measured point (very restrictive — mostly bespoke).
  */
 
 import type {
@@ -66,11 +66,11 @@ function targetGapAt(
 }
 
 /**
- * Asymmetric penalty for a landmark (non-waist) fit difference.
+ * Asymmetric penalty for a non-waist measurement fit difference.
  * diff = corset_circumference - body_circumference.
  *   diff > 0 → corset is loose. Convex: `slope * (diff + curvature * diff^2)`.
  *              Small floats stay ~linear; large floats blow up so a corset
- *              that gapes 3"+ at a landmark can't win on waist fit alone.
+ *              that gapes 3"+ at the rib or hip can't win on waist fit alone.
  *   diff < 0 → corset is tight (linear on tightness_slope).
  *
  * `looseness_curvature` defaults to 0 so callers that don't pass it get the
