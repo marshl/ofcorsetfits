@@ -301,8 +301,8 @@ export function RankedList({
               <em>semi-stretch</em>, or <em>stretchy</em> based on
               materials. More stretch means the corset closes to a larger
               effective waist than its nominal size — a slack allowance
-              the algorithm folds into the waist math. Use the sidebar's
-              stretch filter to hide classes you're not interested in.
+              the algorithm folds into the waist math. Use the stretch
+              filter under Filters to hide classes you're not interested in.
             </p>
 
             <h4>Rows, tiers, and grouping</h4>

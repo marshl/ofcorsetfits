@@ -1,22 +1,31 @@
 /**
- * Top-level app: loads the catalog (statically imported), holds the body
- * + stretch preference state, computes the ranking on every state change,
- * renders the measurement form on the left and the ranked list on the
- * right.
+ * Top-level app: loads the catalog (statically imported), holds the body,
+ * preference and filter state, and renders the ranked list. Measurements
+ * and filters are edited in popups opened from the toolbar; each popup
+ * works on a draft copy and only touches the real state on Save / Apply.
  *
  * MVP scope: no scoring-config sliders yet — that's the playground layer,
  * coming after the basic ranking works in-browser. Default scoring config
  * is used for all rankings.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import mysticCityJson from '../../catalog/mystic-city.json';
 import timelessTrendsJson from '../../catalog/timeless-trends.json';
-import type { Body, Catalog, Corset, GapShape, StretchClass } from '../scoring/types.ts';
+import type {
+  Body,
+  Catalog,
+  Corset,
+  GapShape,
+  RankedResult,
+  StretchClass,
+} from '../scoring/types.ts';
 import { defaultScoringConfig, rank } from '../scoring/index.ts';
+import { FilterForm } from './FilterForm.tsx';
 import { MeasurementForm } from './MeasurementForm.tsx';
 import { RankedList, rowKey } from './RankedList.tsx';
 import { ResultsTour } from './ResultsTour.tsx';
+import { SettingsDialog } from './SettingsDialog.tsx';
 import { Tour } from './Tour.tsx';
 import {
   loadAcceptableGapShapes,
@@ -121,6 +130,100 @@ const DEFAULT_BODY: Body = {
 const FIRST_VISIT_BODY: Body = {
   natural_waist_in: 28,
 };
+
+interface MeasurementSettings {
+  body: Body;
+  desiredReduction: number;
+}
+
+interface FilterSettings {
+  stretchPreference: StretchClass | 'any';
+  acceptableGapShapes: GapShape[];
+  centreLengthRange: [number, number];
+  onlyAvailableSizes: boolean;
+}
+
+function rankCatalog(
+  body: Body,
+  desiredReduction: number,
+  stretchPreference: StretchClass | 'any',
+  acceptableGapShapes: GapShape[],
+): RankedResult[] {
+  const config = defaultScoringConfig(catalog);
+  config.stretch_preference = stretchPreference;
+  config.desired_reduction_in = desiredReduction;
+  config.acceptable_gap_shapes = acceptableGapShapes;
+  return rank(body, catalog, config);
+}
+
+/**
+ * Post-rank filters applied in sequence:
+ *
+ * 1. Centre-length range. Skips entirely when sliders are at catalog
+ *    bounds. Corsets with null length always pass — unknown lengths
+ *    shouldn't be excluded by a length filter.
+ *
+ * 2. Only-available-sizes. When on, each row's variant_group.variants
+ *    is filtered to just the SKUs that actually offer the row's
+ *    best.waist_size_in. Rows left with zero buyable variants drop
+ *    out. The ranker is left untouched; this is a display-layer trim.
+ */
+function filterResults(
+  results: RankedResult[],
+  centreLengthRange: [number, number],
+  onlyAvailableSizes: boolean,
+): RankedResult[] {
+  let rows = results;
+
+  const [minL, maxL] = centreLengthRange;
+  if (isLengthFilterActive(centreLengthRange)) {
+    rows = rows.filter((r) => {
+      const len = r.corset.body_length_in;
+      if (len === null) return true;
+      return len >= minL && len <= maxL;
+    });
+  }
+
+  if (onlyAvailableSizes) {
+    rows = rows.flatMap((r) => {
+      const size = r.best.waist_size_in;
+      const buyable = r.variant_group.variants.filter((v) =>
+        v.waist_sizes_in.includes(size),
+      );
+      if (buyable.length === 0) return [];
+      if (buyable.length === r.variant_group.variants.length) return [r];
+      return [{
+        ...r,
+        variant_group: { ...r.variant_group, variants: buyable },
+      }];
+    });
+  }
+
+  return rows;
+}
+
+function isLengthFilterActive([minL, maxL]: [number, number]): boolean {
+  return minL > CATALOG_MIN_LEN || maxL < CATALOG_MAX_LEN;
+}
+
+function measurementSummary({ body, desiredReduction }: MeasurementSettings): string {
+  const landmarks = (['underbust', 'upper_hip', 'iliac'] as const).filter(
+    (k) => body[k] !== undefined,
+  ).length;
+  return (
+    `${body.natural_waist_in}" waist · ${desiredReduction}" reduction · ` +
+    `${landmarks} of 3 landmarks`
+  );
+}
+
+function activeFilterCount(f: FilterSettings): number {
+  let n = 0;
+  if (f.stretchPreference !== 'any') n++;
+  if (f.acceptableGapShapes.length < ALL_GAP_SHAPES.length) n++;
+  if (isLengthFilterActive(f.centreLengthRange)) n++;
+  if (f.onlyAvailableSizes) n++;
+  return n;
+}
 
 export function App() {
   const [body, setBody] = useState<Body>(() => {
@@ -242,58 +345,67 @@ export function App() {
     saveShowAdvanced(showAdvanced);
   }, [showAdvanced]);
 
-  const results = useMemo(() => {
-    const config = defaultScoringConfig(catalog);
-    config.stretch_preference = rankStretch;
-    config.desired_reduction_in = rankReduction;
-    config.acceptable_gap_shapes = rankShapes;
-    return rank(rankBody, catalog, config);
-  }, [rankBody, rankStretch, rankReduction, rankShapes]);
+  const results = useMemo(
+    () => rankCatalog(rankBody, rankReduction, rankStretch, rankShapes),
+    [rankBody, rankStretch, rankReduction, rankShapes],
+  );
+
+  const filteredResults = useMemo(
+    () => filterResults(results, centreLengthRange, onlyAvailableSizes),
+    [results, centreLengthRange, onlyAvailableSizes],
+  );
 
   /**
-   * Post-rank filters applied in sequence:
-   *
-   * 1. Centre-length range. Skips entirely when sliders are at catalog
-   *    bounds. Corsets with null length always pass — unknown lengths
-   *    shouldn't be excluded by a length filter.
-   *
-   * 2. Only-available-sizes. When on, each row's `variant_group.variants`
-   *    is filtered to just the SKUs that actually offer the row's
-   *    `best.waist_size_in`. Rows left with zero buyable variants drop
-   *    out. The ranker is left untouched (no test churn); this is a
-   *    display-layer trim.
+   * Popup drafts. null means the popup is closed. Opening copies the live
+   * values in; Save / Apply copies them back out, Cancel just drops them.
    */
-  const filteredResults = useMemo(() => {
-    let rows = results;
+  const [measurementsDraft, setMeasurementsDraft] =
+    useState<MeasurementSettings | null>(null);
+  const [filtersDraft, setFiltersDraft] = useState<FilterSettings | null>(null);
 
-    const [minL, maxL] = centreLengthRange;
-    const lengthFilterActive =
-      minL > CATALOG_MIN_LEN || maxL < CATALOG_MAX_LEN;
-    if (lengthFilterActive) {
-      rows = rows.filter((r) => {
-        const len = r.corset.body_length_in;
-        if (len === null) return true;
-        return len >= minL && len <= maxL;
-      });
-    }
+  const currentMeasurements: MeasurementSettings = { body, desiredReduction };
+  const currentFilters: FilterSettings = {
+    stretchPreference,
+    acceptableGapShapes,
+    centreLengthRange,
+    onlyAvailableSizes,
+  };
 
-    if (onlyAvailableSizes) {
-      rows = rows.flatMap((r) => {
-        const size = r.best.waist_size_in;
-        const buyable = r.variant_group.variants.filter((v) =>
-          v.waist_sizes_in.includes(size),
-        );
-        if (buyable.length === 0) return [];
-        if (buyable.length === r.variant_group.variants.length) return [r];
-        return [{
-          ...r,
-          variant_group: { ...r.variant_group, variants: buyable },
-        }];
-      });
-    }
+  const saveMeasurements = () => {
+    if (!measurementsDraft) return;
+    setBody(measurementsDraft.body);
+    setDesiredReduction(measurementsDraft.desiredReduction);
+    setMeasurementsDraft(null);
+  };
 
-    return rows;
-  }, [results, centreLengthRange, onlyAvailableSizes]);
+  const applyFilters = () => {
+    if (!filtersDraft) return;
+    setStretchPreference(filtersDraft.stretchPreference);
+    setAcceptableGapShapes(filtersDraft.acceptableGapShapes);
+    setCentreLengthRange(filtersDraft.centreLengthRange);
+    setOnlyAvailableSizes(filtersDraft.onlyAvailableSizes);
+    setFiltersDraft(null);
+  };
+
+  const cancelMeasurements = useCallback(() => setMeasurementsDraft(null), []);
+  const cancelFilters = useCallback(() => setFiltersDraft(null), []);
+
+  // How many rows the draft filters would leave, shown in the Filters
+  // popup so the user can see the effect before applying.
+  const draftMatchCount = useMemo(() => {
+    if (!filtersDraft) return null;
+    const ranked = rankCatalog(
+      body,
+      desiredReduction,
+      filtersDraft.stretchPreference,
+      filtersDraft.acceptableGapShapes,
+    );
+    return filterResults(
+      ranked,
+      filtersDraft.centreLengthRange,
+      filtersDraft.onlyAvailableSizes,
+    ).length;
+  }, [filtersDraft, body, desiredReduction]);
 
   const firstRowKey =
     filteredResults.length > 0 ? rowKey(filteredResults[0]) : null;
@@ -304,8 +416,7 @@ export function App() {
         <h1>OfCorsetFits</h1>
         <p className="tagline">
           Ranked Mystic City and Timeless Trends corsets by fit against your
-          anatomical measurements. Enter your body on the left; results
-          update live.
+          anatomical measurements.
         </p>
         <p className="meta">
           Catalog: {catalog.corsets.length} silhouettes ·{' '}
@@ -328,6 +439,28 @@ export function App() {
             Explain the results
           </button>
         </p>
+        <div className="app-toolbar">
+          <button
+            type="button"
+            className="toolbar-btn"
+            onClick={() => setMeasurementsDraft(currentMeasurements)}
+          >
+            <span className="toolbar-btn-label">Measurements</span>
+            <span className="toolbar-btn-summary">
+              {measurementSummary(currentMeasurements)}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="toolbar-btn"
+            onClick={() => setFiltersDraft(currentFilters)}
+          >
+            <span className="toolbar-btn-label">Filters</span>
+            <span className="toolbar-btn-summary">
+              {activeFilterCount(currentFilters)} active
+            </span>
+          </button>
+        </div>
       </header>
       <Tour
         open={tourOpen}
@@ -347,34 +480,62 @@ export function App() {
         firstRowKey={firstRowKey}
         onExpandedKeyChange={setExpandedKey}
       />
-      <main className="app-main">
-        <aside className="app-sidebar">
+      <SettingsDialog
+        open={measurementsDraft !== null}
+        title="Your measurements"
+        saveLabel="Save"
+        onSave={saveMeasurements}
+        onCancel={cancelMeasurements}
+      >
+        {measurementsDraft && (
           <MeasurementForm
-            body={body}
-            onBodyChange={setBody}
-            stretchPreference={stretchPreference}
-            onStretchPreferenceChange={setStretchPreference}
-            desiredReduction={desiredReduction}
-            onDesiredReductionChange={setDesiredReduction}
-            acceptableGapShapes={acceptableGapShapes}
-            onAcceptableGapShapesChange={setAcceptableGapShapes}
-            centreLengthRange={centreLengthRange}
-            onCentreLengthRangeChange={setCentreLengthRange}
+            body={measurementsDraft.body}
+            onBodyChange={(b) =>
+              setMeasurementsDraft({ ...measurementsDraft, body: b })}
+            desiredReduction={measurementsDraft.desiredReduction}
+            onDesiredReductionChange={(r) =>
+              setMeasurementsDraft({ ...measurementsDraft, desiredReduction: r })}
+          />
+        )}
+      </SettingsDialog>
+      <SettingsDialog
+        open={filtersDraft !== null}
+        title="Filters"
+        saveLabel="Apply"
+        onSave={applyFilters}
+        onCancel={cancelFilters}
+        footerNote={
+          draftMatchCount !== null &&
+          `${draftMatchCount} ${draftMatchCount === 1 ? 'result matches' : 'results match'}`
+        }
+      >
+        {filtersDraft && (
+          <FilterForm
+            stretchPreference={filtersDraft.stretchPreference}
+            onStretchPreferenceChange={(v) =>
+              setFiltersDraft({ ...filtersDraft, stretchPreference: v })}
+            acceptableGapShapes={filtersDraft.acceptableGapShapes}
+            onAcceptableGapShapesChange={(v) =>
+              setFiltersDraft({ ...filtersDraft, acceptableGapShapes: v })}
+            centreLengthRange={filtersDraft.centreLengthRange}
+            onCentreLengthRangeChange={(v) =>
+              setFiltersDraft({ ...filtersDraft, centreLengthRange: v })}
             centreLengthMin={CATALOG_MIN_LEN}
             centreLengthMax={CATALOG_MAX_LEN}
-            onlyAvailableSizes={onlyAvailableSizes}
-            onOnlyAvailableSizesChange={setOnlyAvailableSizes}
+            onlyAvailableSizes={filtersDraft.onlyAvailableSizes}
+            onOnlyAvailableSizesChange={(v) =>
+              setFiltersDraft({ ...filtersDraft, onlyAvailableSizes: v })}
           />
-        </aside>
-        <section className="app-content">
-          <RankedList
-            results={filteredResults}
-            showAdvanced={showAdvanced}
-            onShowAdvancedChange={setShowAdvanced}
-            expandedKey={expandedKey}
-            onExpandedKeyChange={setExpandedKey}
-          />
-        </section>
+        )}
+      </SettingsDialog>
+      <main className="app-main">
+        <RankedList
+          results={filteredResults}
+          showAdvanced={showAdvanced}
+          onShowAdvancedChange={setShowAdvanced}
+          expandedKey={expandedKey}
+          onExpandedKeyChange={setExpandedKey}
+        />
       </main>
       <footer className="app-footer">
         <small>

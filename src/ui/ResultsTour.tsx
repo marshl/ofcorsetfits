@@ -30,8 +30,8 @@ const STEPS: Step[] = [
     title: 'The results panel',
     body: (
       <p>
-        Corsets are ranked from best fit to worst as you change
-        measurements on the left. The best pick sits at the top.
+        Corsets are ranked from best fit to worst against your
+        measurements. The best pick sits at the top.
       </p>
     ),
     expandFirstRow: false,

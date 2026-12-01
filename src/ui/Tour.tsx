@@ -1,8 +1,8 @@
 /**
  * First-visit guided tour — a wizard that walks new users through
  * filling in the measurement form one field at a time. Each step edits
- * the same state that MeasurementForm binds to, so whatever the user
- * enters or leaves is what shows up on the form when the tour closes.
+ * the same state the Measurements and Filters popups open with, so
+ * whatever the user enters or leaves is what they'll see there later.
  *
  * Shown automatically the first time the app loads (see App.tsx —
  * `loadTourShown` gates this), and re-openable from the header link.
@@ -253,9 +253,8 @@ function renderStep(step: Step, ctx: Ctx): { title: string; body: ReactNode } {
             </p>
             <p>
               We'll walk through the form together — one measurement at a
-              time. Anything you enter here fills in the form on the left,
-              and the results panel on the right updates as you go. You
-              can skip at any point.
+              time. You can change anything later from the Measurements
+              and Filters buttons at the top. You can skip at any point.
             </p>
           </>
         ),

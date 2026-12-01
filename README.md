@@ -71,9 +71,11 @@ src/
 │   ├── scoring.ts           # scoreCorset(body, corset, variant, size, config)
 │   └── ranking.ts           # rank() — one row per (variant group × size)
 └── ui/                      # React app
-    ├── App.tsx              # state + live ranking
-    ├── MeasurementForm.tsx  # left-hand form
-    ├── RankedList.tsx       # right-hand ranked list with tiered rows
+    ├── App.tsx              # state, ranking, Measurements / Filters popups
+    ├── MeasurementForm.tsx  # body measurements + reduction (popup body)
+    ├── FilterForm.tsx       # stretch, gap shapes, sizes, length (popup body)
+    ├── SettingsDialog.tsx   # popup shell with Cancel / Save
+    ├── RankedList.tsx       # ranked list with tiered rows
     ├── persist.ts           # localStorage helpers
     └── styles.css
 tests/                       # vitest suite for the scoring layer
